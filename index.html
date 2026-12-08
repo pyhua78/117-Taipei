@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>我的 117 年規劃</title>
+</head>
+<body>
+  <h1>117 年底前要完成的事</h1>
+  <p id="countdown"></p>
+
+  <input id="taskInput" type="text" placeholder="輸入一件要做的事...">
+  <button onclick="addTask()">新增</button>
+
+  <ul id="taskList"></ul>
+
+  <script>
+    // 1. 算一下今天距離 2028/12/31（民國 117 年底）還有幾天
+    const target = new Date('2028-12-31');
+    const today = new Date();
+    const days = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    document.getElementById('countdown').innerText = '距離 117 年底還有 ' + days + ' 天';
+
+    // 2. 按下「新增」按鈕時，把輸入的字加到清單裡
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      if (input.value === '') return; // 沒打字就不動作
+
+      const li = document.createElement('li');
+      li.innerText = input.value;
+      document.getElementById('taskList').appendChild(li);
+      input.value = ''; // 新增完把輸入框清空
+    }
+  </script>
+</body>
+</html>
