@@ -2,34 +2,333 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <title>我的 117 年規劃</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>117 台北新生活計畫</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #1e3a5f; }
+    .subtitle { color: #556; margin: 0 0 18px; font-size: 15px; }
+
+    /* 即將到期提醒區 */
+    .alert-box {
+      background: #fff3f2;
+      border-left: 5px solid #e53935;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      display: none;
+    }
+    .alert-box h2 { margin: 0 0 8px; font-size: 16px; color: #c62828; }
+    .alert-item { font-size: 14px; margin: 4px 0; color: #7f1d1d; }
+
+    /* 輸入表單卡片 */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 18px;
+    }
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    input, select, button {
+      font-size: 15px;
+      padding: 9px 10px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    #taskInput { flex: 1 1 100%; }
+    #dateInput, #categoryInput, #remindInput { flex: 1 1 30%; min-width: 110px; }
+    .btn-add {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-add:hover { background: #1d4ed8; }
+
+    /* 分類篩選列 */
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filter-btn {
+      background: #e5e7eb;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: #1e3a5f; color: #fff; }
+
+    /* 任務清單 */
+    .task-item {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .task-item.urgent { border-left: 5px solid #e53935; }
+    .task-item.done { opacity: 0.55; }
+    .task-item.done .task-title { text-decoration: line-through; }
+
+    .task-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; }
+    .task-left input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; }
+    .task-title { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
+    .task-meta { font-size: 13px; color: #666; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .tag {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .days-badge { font-weight: bold; color: #2563eb; }
+    .days-badge.soon { color: #d32f2f; }
+
+    .task-actions { display: flex; flex-direction: column; gap: 6px; }
+    .btn-cal, .btn-del {
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-cal { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .btn-del { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .empty { text-align: center; color: #888; padding: 24px 0; font-size: 14px; }
+  </style>
 </head>
 <body>
-  <h1>117 年底前要完成的事</h1>
-  <p id="countdown"></p>
+  <h1>117 台北新生活計畫</h1>
+  <p class="subtitle" id="countdown"></p>
 
-  <input id="taskInput" type="text" placeholder="輸入一件要做的事...">
-  <button onclick="addTask()">新增</button>
+  <!-- 進入提醒天數內的任務會自動出現在這裡 -->
+  <div class="alert-box" id="alertBox">
+    <h2>🔔 即將到期提醒</h2>
+    <div id="alertList"></div>
+  </div>
 
-  <ul id="taskList"></ul>
+  <!-- 新增任務區 -->
+  <div class="card">
+    <div class="form-row">
+      <input id="taskInput" type="text" placeholder="輸入要完成的事（例如：確認統調積分）">
+    </div>
+    <div class="form-row">
+      <input id="dateInput" type="date" title="目標日期">
+      <select id="categoryInput">
+        <option value="媽媽調職">媽媽調職</option>
+        <option value="小孩升學">小孩升學</option>
+        <option value="搬家準備">搬家準備</option>
+        <option value="其他">其他</option>
+      </select>
+      <select id="remindInput">
+        <option value="7">提前 7 天提醒</option>
+        <option value="14">提前 14 天提醒</option>
+        <option value="30" selected>提前 30 天提醒</option>
+        <option value="60">提前 60 天提醒</option>
+      </select>
+    </div>
+    <button class="btn-add" onclick="addTask()">＋ 新增計畫</button>
+  </div>
+
+  <!-- 分類篩選 -->
+  <div class="filters" id="filters">
+    <button class="filter-btn active" onclick="setFilter('全部', this)">全部</button>
+    <button class="filter-btn" onclick="setFilter('媽媽調職', this)">媽媽調職</button>
+    <button class="filter-btn" onclick="setFilter('小孩升學', this)">小孩升學</button>
+    <button class="filter-btn" onclick="setFilter('搬家準備', this)">搬家準備</button>
+    <button class="filter-btn" onclick="setFilter('其他', this)">其他</button>
+  </div>
+
+  <div id="taskList"></div>
 
   <script>
-    // 1. 算一下今天距離 2028/12/31（民國 117 年底）還有幾天
-    const target = new Date('2028-12-31');
-    const today = new Date();
-    const days = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
-    document.getElementById('countdown').innerText = '距離 117 年底還有 ' + days + ' 天';
+    // 1. 讀取存在瀏覽器裡的舊資料（如果沒有就從空清單開始）
+    let tasks = JSON.parse(localStorage.getItem('plan117_tasks') || '[]');
+    let currentFilter = '全部';
 
-    // 2. 按下「新增」按鈕時，把輸入的字加到清單裡
-    function addTask() {
-      const input = document.getElementById('taskInput');
-      if (input.value === '') return; // 沒打字就不動作
-
-      const li = document.createElement('li');
-      li.innerText = input.value;
-      document.getElementById('taskList').appendChild(li);
-      input.value = ''; // 新增完把輸入框清空
+    // 算出某個日期距離今天還有幾天
+    function getDaysLeft(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const target = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
+
+    // 把西元日期轉成民國年顯示（例如 2028-10-01 -> 117/10/01）
+    function toRocDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return `${y - 1911}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+    }
+
+    // 產生「一鍵加入 Google 日曆」的網址
+    function makeGoogleCalUrl(task) {
+      const [y, m, d] = task.date.split('-').map(Number);
+      const start = `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
+      const nextDay = new Date(y, m - 1, d + 1);
+      const end = `${nextDay.getFullYear()}${String(nextDay.getMonth() + 1).padStart(2, '0')}${String(nextDay.getDate()).padStart(2, '0')}`;
+      const title = encodeURIComponent(`[${task.category}] ${task.title}`);
+      const details = encodeURIComponent(`來自 117 台北新生活計畫（設定提前 ${task.remindDays} 天提醒）`);
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}`;
+    }
+
+    // 防止特殊符號打亂畫面
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // 存檔到瀏覽器
+    function saveTasks() {
+      localStorage.setItem('plan117_tasks', JSON.stringify(tasks));
+    }
+
+    // 頂部總倒數
+    const totalDays = getDaysLeft('2028-12-31');
+    document.getElementById('countdown').textContent = `距離 117 年底還有 ${totalDays} 天`;
+
+    // 新增任務
+    function addTask() {
+      const title = document.getElementById('taskInput').value.trim();
+      const date = document.getElementById('dateInput').value;
+      const category = document.getElementById('categoryInput').value;
+      const remindDays = Number(document.getElementById('remindInput').value);
+
+      if (!title) {
+        alert('請先輸入要完成的事情喔！');
+        return;
+      }
+
+      tasks.push({
+        id: Date.now(),
+        title,
+        date,
+        category,
+        remindDays,
+        done: false
+      });
+
+      saveTasks();
+      document.getElementById('taskInput').value = '';
+      render();
+    }
+
+    // 切換打勾完成
+    function toggleDone(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        saveTasks();
+        render();
+      }
+    }
+
+    // 刪除任務
+    function deleteTask(id) {
+      if (!confirm('確定要刪除這筆計畫嗎？')) return;
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      render();
+    }
+
+    // 切換分類篩選
+    function setFilter(category, btn) {
+      currentFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    // 重新把清單與紅燈提醒畫到畫面上
+    function render() {
+      // 1. 檢查哪些未完成項目已經進入提醒天數
+      const urgentTasks = tasks.filter(t => !t.done && t.date && getDaysLeft(t.date) <= t.remindDays);
+      urgentTasks.sort((a, b) => a.date.localeCompare(b.date));
+
+      const alertBox = document.getElementById('alertBox');
+      const alertList = document.getElementById('alertList');
+      if (urgentTasks.length > 0) {
+        alertBox.style.display = 'block';
+        alertList.innerHTML = urgentTasks.map(t => {
+          const days = getDaysLeft(t.date);
+          const status = days < 0 ? `已過期 ${Math.abs(days)} 天` : (days === 0 ? '就是今天！' : `剩 ${days} 天`);
+          return `<div class="alert-item">• <strong>${escapeHtml(t.title)}</strong>（${toRocDate(t.date)}，${status}）</div>`;
+        }).join('');
+      } else {
+        alertBox.style.display = 'none';
+      }
+
+      // 2. 篩選並排序（未完成在前、日期近的在前）
+      const filtered = tasks
+        .filter(t => currentFilter === '全部' || t.category === currentFilter)
+        .sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if (!a.date) return 1;
+          if (!b.date) return -1;
+          return a.date.localeCompare(b.date);
+        });
+
+      const listEl = document.getElementById('taskList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty">目前這個分類還沒有任務，從上面新增一筆吧！</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => {
+        let dateHtml = '未設日期';
+        let isUrgent = false;
+
+        if (t.date) {
+          const days = getDaysLeft(t.date);
+          isUrgent = !t.done && days <= t.remindDays;
+          const dayText = days < 0 ? `已過期 ${Math.abs(days)} 天` : (days === 0 ? '就是今天' : `倒數 ${days} 天`);
+          dateHtml = `目標 ${toRocDate(t.date)} <span class="days-badge ${isUrgent ? 'soon' : ''}">(${dayText})</span>`;
+        }
+
+        const calBtn = t.date
+          ? `<a class="btn-cal" href="${makeGoogleCalUrl(t)}" target="_blank">🔔 加到日曆</a>`
+          : '';
+
+        return `
+          <div class="task-item ${t.done ? 'done' : ''} ${isUrgent ? 'urgent' : ''}">
+            <div class="task-left">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDone(${t.id})">
+              <div>
+                <div class="task-title">${escapeHtml(t.title)}</div>
+                <div class="task-meta">
+                  <span class="tag">${escapeHtml(t.category)}</span>
+                  <span>${dateHtml}</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-actions">
+              ${calBtn}
+              <button class="btn-del" onclick="deleteTask(${t.id})">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    render();
   </script>
 </body>
 </html>
