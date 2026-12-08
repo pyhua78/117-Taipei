@@ -28,13 +28,13 @@
     .alert-box h2 { margin: 0 0 8px; font-size: 16px; color: #c62828; }
     .alert-item { font-size: 14px; margin: 4px 0; color: #7f1d1d; }
 
-    /* 輸入表單卡片 */
+    /* 卡片區塊 */
     .card {
       background: #fff;
       border-radius: 12px;
       padding: 16px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     input, select, button {
@@ -57,7 +57,7 @@
     .btn-add:hover { background: #1d4ed8; }
 
     /* 分類篩選列 */
-    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
     .filter-btn {
       background: #e5e7eb;
       border: none;
@@ -67,6 +67,57 @@
       cursor: pointer;
     }
     .filter-btn.active { background: #1e3a5f; color: #fff; }
+    .manage-btn {
+      background: #fff;
+      border: 1px dashed #94a3b8;
+      color: #475569;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* 分類管理抽屜 */
+    .cat-manager {
+      display: none;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .cat-manager-title { font-size: 14px; font-weight: bold; margin: 0 0 10px; color: #334155; }
+    .cat-add-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .cat-add-row input { flex: 1; padding: 7px 10px; font-size: 14px; }
+    .cat-add-row button {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+    .cat-pill button {
+      background: none;
+      border: none;
+      color: #dc2626;
+      font-weight: bold;
+      padding: 0 2px;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+    }
 
     /* 任務清單 */
     .task-item {
@@ -131,12 +182,8 @@
     </div>
     <div class="form-row">
       <input id="dateInput" type="date" title="目標日期">
-      <select id="categoryInput">
-        <option value="媽媽調職">媽媽調職</option>
-        <option value="小孩升學">小孩升學</option>
-        <option value="搬家準備">搬家準備</option>
-        <option value="其他">其他</option>
-      </select>
+      <!-- 這裡的選項改由 JavaScript 自動產生 -->
+      <select id="categoryInput"></select>
       <select id="remindInput">
         <option value="7">提前 7 天提醒</option>
         <option value="14">提前 14 天提醒</option>
@@ -147,23 +194,42 @@
     <button class="btn-add" onclick="addTask()">＋ 新增計畫</button>
   </div>
 
-  <!-- 分類篩選 -->
-  <div class="filters" id="filters">
-    <button class="filter-btn active" onclick="setFilter('全部', this)">全部</button>
-    <button class="filter-btn" onclick="setFilter('媽媽調職', this)">媽媽調職</button>
-    <button class="filter-btn" onclick="setFilter('小孩升學', this)">小孩升學</button>
-    <button class="filter-btn" onclick="setFilter('搬家準備', this)">搬家準備</button>
-    <button class="filter-btn" onclick="setFilter('其他', this)">其他</button>
+  <!-- 分類篩選列（由 JavaScript 自動產生） -->
+  <div class="filters" id="filters"></div>
+
+  <!-- 點「管理分類」才會展開的設定區 -->
+  <div class="cat-manager" id="catManager">
+    <div class="cat-manager-title">自訂分類標籤（修改後會自動儲存）</div>
+    <div class="cat-add-row">
+      <input id="newCatInput" type="text" placeholder="輸入新標籤名稱，例如：找房子">
+      <button onclick="addCategory()">＋ 新增</button>
+    </div>
+    <div class="cat-pills" id="catPills"></div>
   </div>
 
   <div id="taskList"></div>
 
   <script>
-    // 1. 讀取存在瀏覽器裡的舊資料（如果沒有就從空清單開始）
+    // 1. 讀取任務與分類清單（若第一次使用，就載入預設的 4 個分類）
+    const defaultCategories = ['媽媽調職', '小孩升學', '搬家準備', '其他'];
+    let categories = JSON.parse(localStorage.getItem('plan117_categories') || 'null') || defaultCategories;
     let tasks = JSON.parse(localStorage.getItem('plan117_tasks') || '[]');
     let currentFilter = '全部';
 
-    // 算出某個日期距離今天還有幾天
+    function saveCategories() {
+      localStorage.setItem('plan117_categories', JSON.stringify(categories));
+    }
+
+    function saveTasks() {
+      localStorage.setItem('plan117_tasks', JSON.stringify(tasks));
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
     function getDaysLeft(dateStr) {
       const [y, m, d] = dateStr.split('-').map(Number);
       const target = new Date(y, m - 1, d);
@@ -172,13 +238,11 @@
       return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
 
-    // 把西元日期轉成民國年顯示（例如 2028-10-01 -> 117/10/01）
     function toRocDate(dateStr) {
       const [y, m, d] = dateStr.split('-').map(Number);
       return `${y - 1911}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
     }
 
-    // 產生「一鍵加入 Google 日曆」的網址
     function makeGoogleCalUrl(task) {
       const [y, m, d] = task.date.split('-').map(Number);
       const start = `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
@@ -189,21 +253,94 @@
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}`;
     }
 
-    // 防止特殊符號打亂畫面
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    // 存檔到瀏覽器
-    function saveTasks() {
-      localStorage.setItem('plan117_tasks', JSON.stringify(tasks));
-    }
-
     // 頂部總倒數
     const totalDays = getDaysLeft('2028-12-31');
     document.getElementById('countdown').textContent = `距離 117 年底還有 ${totalDays} 天`;
+
+    // 開關「管理分類」抽屜
+    function toggleCatManager() {
+      const box = document.getElementById('catManager');
+      box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // 新增分類標籤
+    function addCategory() {
+      const input = document.getElementById('newCatInput');
+      const name = input.value.trim();
+      if (!name) return;
+      if (categories.includes(name)) {
+        alert('這個分類已經存在囉！');
+        return;
+      }
+      categories.push(name);
+      saveCategories();
+      input.value = '';
+      renderCategories();
+      // 新增後順便幫下拉選單切到剛建好的分類
+      document.getElementById('categoryInput').value = name;
+    }
+
+    // 刪除分類標籤
+    function deleteCategory(index) {
+      if (categories.length <= 1) {
+        alert('至少要保留一個分類喔！');
+        return;
+      }
+      const targetName = categories[index];
+      if (!confirm(`確定要刪除「${targetName}」分類嗎？（之前用這個分類建立的任務不會被刪掉）`)) return;
+
+      categories.splice(index, 1);
+      if (currentFilter === targetName) {
+        currentFilter = '全部';
+      }
+      saveCategories();
+      renderCategories();
+      render();
+    }
+
+    // 切換篩選條件
+    function setFilter(catName) {
+      currentFilter = catName;
+      renderCategories();
+      render();
+    }
+
+    function setFilterByIndex(index) {
+      setFilter(categories[index]);
+    }
+
+    // 根據最新的 categories 清單，自動畫出：1.下拉選單 2.篩選按鈕 3.管理區小標籤
+    function renderCategories() {
+      // 1. 下拉選單
+      const selectEl = document.getElementById('categoryInput');
+      const prevSelected = selectEl.value;
+      selectEl.innerHTML = categories
+        .map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
+        .join('');
+      if (categories.includes(prevSelected)) {
+        selectEl.value = prevSelected;
+      }
+
+      // 2. 篩選按鈕列
+      const filtersEl = document.getElementById('filters');
+      const allBtn = `<button class="filter-btn ${currentFilter === '全部' ? 'active' : ''}" onclick="setFilter('全部')">全部</button>`;
+      const catBtns = categories
+        .map((cat, idx) => `<button class="filter-btn ${currentFilter === cat ? 'active' : ''}" onclick="setFilterByIndex(${idx})">${escapeHtml(cat)}</button>`)
+        .join('');
+      const manageBtn = `<button class="manage-btn" onclick="toggleCatManager()">⚙️ 管理分類</button>`;
+      filtersEl.innerHTML = allBtn + catBtns + manageBtn;
+
+      // 3. 管理區內的可刪除小標籤
+      const pillsEl = document.getElementById('catPills');
+      pillsEl.innerHTML = categories
+        .map((cat, idx) => `
+          <span class="cat-pill">
+            ${escapeHtml(cat)}
+            <button title="刪除此分類" onclick="deleteCategory(${idx})">×</button>
+          </span>
+        `)
+        .join('');
+    }
 
     // 新增任務
     function addTask() {
@@ -231,7 +368,6 @@
       render();
     }
 
-    // 切換打勾完成
     function toggleDone(id) {
       const task = tasks.find(t => t.id === id);
       if (task) {
@@ -241,7 +377,6 @@
       }
     }
 
-    // 刪除任務
     function deleteTask(id) {
       if (!confirm('確定要刪除這筆計畫嗎？')) return;
       tasks = tasks.filter(t => t.id !== id);
@@ -249,17 +384,8 @@
       render();
     }
 
-    // 切換分類篩選
-    function setFilter(category, btn) {
-      currentFilter = category;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      render();
-    }
-
-    // 重新把清單與紅燈提醒畫到畫面上
     function render() {
-      // 1. 檢查哪些未完成項目已經進入提醒天數
+      // 1. 即將到期提醒
       const urgentTasks = tasks.filter(t => !t.done && t.date && getDaysLeft(t.date) <= t.remindDays);
       urgentTasks.sort((a, b) => a.date.localeCompare(b.date));
 
@@ -276,7 +402,7 @@
         alertBox.style.display = 'none';
       }
 
-      // 2. 篩選並排序（未完成在前、日期近的在前）
+      // 2. 清單篩選與排序
       const filtered = tasks
         .filter(t => currentFilter === '全部' || t.category === currentFilter)
         .sort((a, b) => {
@@ -328,6 +454,8 @@
       }).join('');
     }
 
+    // 網頁一打開先畫出分類，再畫出任務清單
+    renderCategories();
     render();
   </script>
 </body>
