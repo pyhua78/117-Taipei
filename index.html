@@ -24,7 +24,30 @@
       margin-bottom: 18px;
     }
     .title-group h1 { margin: 0 0 6px; font-size: 24px; color: #1e3a5f; }
-    .subtitle { color: #556; margin: 0; font-size: 15px; }
+    .subtitle { color: #556; margin: 0 0 6px; font-size: 15px; }
+
+    /* 雲端同步狀態列 */
+    .sync-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .sync-bar.ok { background: #dcfce7; color: #166534; }
+    .sync-bar.syncing { background: #fef9c3; color: #854d0e; }
+    .sync-bar.error { background: #fee2e2; color: #991b1b; }
+    .btn-sync-now {
+      background: none;
+      border: none;
+      padding: 0 2px;
+      font-size: 13px;
+      cursor: pointer;
+      color: inherit;
+    }
 
     .view-bar {
       display: inline-flex;
@@ -72,6 +95,37 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
       margin-bottom: 16px;
     }
+
+    /* 新增類型切換（待辦事項 vs 重要節點） */
+    .type-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .type-opt {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 13.5px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .type-opt.active-task {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .type-opt.active-event {
+      border-color: #7c3aed;
+      background: #f5f3ff;
+      color: #6d28d9;
+    }
+
     .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     input, select, textarea, button {
       font-family: inherit;
@@ -96,8 +150,9 @@
       border: none;
       font-weight: bold;
       cursor: pointer;
+      transition: background 0.15s;
     }
-    .btn-add:hover { background: #1d4ed8; }
+    .btn-add:hover { opacity: 0.92; }
 
     /* 分類篩選列 */
     .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
@@ -174,17 +229,53 @@
       align-items: flex-start;
       gap: 10px;
     }
+    .task-item.is-event {
+      background: #fcfaff;
+      border-left: 5px solid #7c3aed;
+    }
     .task-item.urgent { border-left: 5px solid #e53935; }
     .task-item.done { opacity: 0.72; }
     .task-item.done .task-title { text-decoration: line-through; color: #64748b; }
 
     .task-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
     .task-left input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; flex-shrink: 0; cursor: pointer; }
+    .event-pin-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: 6px;
+      background: #ede9fe;
+      color: #6d28d9;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
     .task-body { flex: 1; min-width: 0; }
     .task-title { font-size: 16px; font-weight: bold; margin-bottom: 5px; word-break: break-word; }
     .task-meta { font-size: 13px; color: #666; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-    /* 預計日期與完成日期列 */
+    .type-badge {
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      border: 1px solid transparent;
+    }
+    .type-badge.task {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+    .type-badge.event {
+      background: #ede9fe;
+      color: #6d28d9;
+      border-color: #ddd6fe;
+    }
+
     .date-line {
       font-size: 12.5px;
       color: #475569;
@@ -194,9 +285,7 @@
       gap: 6px;
       margin-top: 6px;
     }
-    .date-line.done-line {
-      color: #047857;
-    }
+    .date-line.done-line { color: #047857; }
     .meta-date-input {
       font-size: 12.5px;
       padding: 2px 6px;
@@ -216,7 +305,6 @@
       font-size: 12px;
     }
 
-    /* 備註顯示區與編輯區 */
     .task-note {
       margin-top: 8px;
       padding: 8px 10px;
@@ -247,7 +335,6 @@
     .btn-save-note { background: #2563eb; color: #fff; border: none; }
     .btn-cancel-note { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
-    /* 可直接點擊更改分類的標籤下拉選單 */
     .tag-select {
       font-size: 12px;
       padding: 2px 6px;
@@ -261,6 +348,7 @@
     .tag-select:hover { background: #bae6fd; }
 
     .days-badge { font-weight: bold; color: #2563eb; }
+    .days-badge.event-color { color: #7c3aed; }
     .days-badge.soon { color: #d32f2f; }
 
     .task-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
@@ -290,6 +378,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
       font-size: 14px;
       font-weight: bold;
       color: #1e3a5f;
@@ -336,6 +426,11 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.25);
       cursor: pointer;
     }
+    .track-dot.event {
+      background: #7c3aed;
+      border-radius: 2px;
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
     .track-dot.done { background: #10b981; }
     .track-dot.urgent { background: #e53935; }
     .track-ticks {
@@ -346,7 +441,6 @@
       color: #64748b;
     }
 
-    /* 垂直故事時間軸 */
     .v-timeline {
       position: relative;
       padding-left: 30px;
@@ -429,6 +523,15 @@
       border: 2px solid #fff;
       box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     }
+    .tl-item.is-event {
+      background: #fcfaff;
+      border-left: 4px solid #7c3aed;
+    }
+    .tl-item.is-event::before {
+      background: #7c3aed;
+      border-radius: 3px;
+      transform: rotate(45deg);
+    }
     .tl-item.urgent { border-left: 4px solid #e53935; }
     .tl-item.urgent::before { background: #e53935; }
     .tl-item.done { opacity: 0.72; }
@@ -453,6 +556,7 @@
       color: #2563eb;
       margin-bottom: 2px;
     }
+    .tl-item.is-event .tl-date { color: #6d28d9; }
     .tl-item.urgent .tl-date { color: #d32f2f; }
     .tl-item.done .tl-date { color: #059669; }
     .tl-title {
@@ -481,6 +585,10 @@
     <div class="title-group">
       <h1>117 台北新生活計畫</h1>
       <p class="subtitle" id="countdown"></p>
+      <div class="sync-bar" id="syncBar">
+        <span id="syncText">檢查同步狀態...</span>
+        <button type="button" class="btn-sync-now" title="立即從試算表重新讀取" onclick="loadFromCloud()">🔄</button>
+      </div>
     </div>
     <div class="view-bar">
       <button class="view-btn active" id="viewListBtn" onclick="setView('list')">📋 清單模式</button>
@@ -488,19 +596,23 @@
     </div>
   </div>
 
-  <!-- 進入提醒天數內的任務會自動出現在這裡 -->
+  <!-- 進入提醒天數內的項目會自動出現在這裡 -->
   <div class="alert-box" id="alertBox">
-    <h2>🔔 即將到期提醒</h2>
+    <h2>🔔 即將到來提醒</h2>
     <div id="alertList"></div>
   </div>
 
-  <!-- 新增任務區 -->
+  <!-- 新增區塊 -->
   <div class="card">
+    <div class="type-switch">
+      <button type="button" class="type-opt active-task" id="typeTaskBtn" onclick="setNewType('task')">☑️ 待辦事項（需完成打勾）</button>
+      <button type="button" class="type-opt" id="typeEventBtn" onclick="setNewType('event')">🚩 重要節點（屆時發生的事）</button>
+    </div>
     <div class="form-row">
       <input id="taskInput" type="text" placeholder="輸入要完成的事（例如：確認統調積分）">
     </div>
     <div class="form-row">
-      <input id="dateInput" type="date" title="預計完成日期（選填）">
+      <input id="dateInput" type="date" title="日期（選填）">
       <select id="categoryInput"></select>
       <select id="remindInput">
         <option value="0">當天提醒</option>
@@ -513,7 +625,7 @@
     <div class="form-row">
       <textarea id="noteInput" rows="2" placeholder="備註細節（選填，例如：應備文件、注意事項、相關網址…）"></textarea>
     </div>
-    <button class="btn-add" onclick="addTask()">＋ 新增計畫</button>
+    <button class="btn-add" id="addBtn" onclick="addTask()">＋ 新增計畫</button>
   </div>
 
   <!-- 分類篩選列 -->
@@ -533,19 +645,101 @@
   <div id="mainContent"></div>
 
   <script>
+    // ★ 請把步驟 3 複製的 Google Apps Script 網址貼在下方雙引號裡面 ★
+    const API_URL = "";
+
     const defaultCategories = ['媽媽調職', '小孩升學', '搬家準備', '其他'];
     let categories = JSON.parse(localStorage.getItem('plan117_categories') || 'null') || defaultCategories;
     let tasks = JSON.parse(localStorage.getItem('plan117_tasks') || '[]');
     let currentFilter = '全部';
     let currentView = 'list';
+    let newItemType = 'task';
     let editingNoteId = null;
 
-    function saveCategories() {
-      localStorage.setItem('plan117_categories', JSON.stringify(categories));
+    let isSyncing = false;
+    let pendingSync = false;
+
+    function setSyncStatus(state, text) {
+      const bar = document.getElementById('syncBar');
+      const label = document.getElementById('syncText');
+      bar.className = 'sync-bar' + (state ? ' ' + state : '');
+      label.textContent = text;
     }
 
-    function saveTasks() {
+    function saveLocal() {
+      localStorage.setItem('plan117_categories', JSON.stringify(categories));
       localStorage.setItem('plan117_tasks', JSON.stringify(tasks));
+    }
+
+    // 每次資料變動時，先存本機快取，再背景同步到 Google 試算表
+    function persistAll() {
+      saveLocal();
+      syncToCloud();
+    }
+
+    async function syncToCloud() {
+      if (!API_URL) {
+        setSyncStatus('', '⚠️ 尚未設定試算表網址（僅存本機）');
+        return;
+      }
+      if (isSyncing) {
+        pendingSync = true;
+        return;
+      }
+      isSyncing = true;
+      setSyncStatus('syncing', '🔄 同步到試算表中...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ tasks: tasks, categories: categories })
+        });
+        const result = await res.json();
+        if (result.status === 'ok') {
+          setSyncStatus('ok', '☁️ 已與試算表同步');
+        } else {
+          setSyncStatus('error', '⚠️ 同步異常，請重試');
+        }
+      } catch (err) {
+        setSyncStatus('error', '⚠️ 連線失敗（暫存本機）');
+      } finally {
+        isSyncing = false;
+        if (pendingSync) {
+          pendingSync = false;
+          syncToCloud();
+        }
+      }
+    }
+
+    // 打開網頁時，從 Google 試算表抓取最新資料
+    async function loadFromCloud() {
+      if (!API_URL) {
+        setSyncStatus('', '⚠️ 尚未設定試算表網址（僅存本機）');
+        return;
+      }
+      setSyncStatus('syncing', '🔄 讀取試算表中...');
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data.status === 'ok') {
+          // 若試算表是全新的空的，而這台電腦原本已經有舊資料，自動幫忙上傳搬家
+          if (data.tasks.length === 0 && tasks.length > 0) {
+            await syncToCloud();
+            return;
+          }
+          tasks = data.tasks;
+          if (Array.isArray(data.categories) && data.categories.length > 0) {
+            categories = data.categories;
+          }
+          saveLocal();
+          renderCategories();
+          render();
+          setSyncStatus('ok', '☁️ 已與試算表同步');
+        } else {
+          setSyncStatus('error', '⚠️ 讀取異常');
+        }
+      } catch (err) {
+        setSyncStatus('error', '⚠️ 無法連線試算表（顯示本機資料）');
+      }
     }
 
     function escapeHtml(text) {
@@ -578,20 +772,57 @@
       return `${y - 1911} 年 ${String(m).padStart(2, '0')} 月`;
     }
 
+    function isEventItem(t) {
+      return t.type === 'event';
+    }
+
+    function isUrgentItem(t) {
+      if (!t.date) return false;
+      const days = getDaysLeft(t.date);
+      if (isEventItem(t)) {
+        return days >= 0 && days <= t.remindDays;
+      }
+      return !t.done && days <= t.remindDays;
+    }
+
     function makeGoogleCalUrl(task) {
       const [y, m, d] = task.date.split('-').map(Number);
       const start = `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
       const nextDay = new Date(y, m - 1, d + 1);
       const end = `${nextDay.getFullYear()}${String(nextDay.getMonth() + 1).padStart(2, '0')}${String(nextDay.getDate()).padStart(2, '0')}`;
-      const title = encodeURIComponent(`[${task.category}] ${task.title}`);
+      const prefix = isEventItem(task) ? '🚩' : '';
+      const title = encodeURIComponent(`${prefix}[${task.category}] ${task.title}`);
       const remindText = task.remindDays === 0 ? '設定當天提醒' : `設定提前 ${task.remindDays} 天提醒`;
+      const typeLabel = isEventItem(task) ? '重要節點' : '待辦計畫';
       const noteText = task.note ? `\n\n備註：\n${task.note}` : '';
-      const details = encodeURIComponent(`來自 117 台北新生活計畫（${remindText}）${noteText}`);
+      const details = encodeURIComponent(`來自 117 台北新生活計畫（${typeLabel}，${remindText}）${noteText}`);
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}`;
     }
 
     const totalDays = getDaysLeft('2028-12-31');
     document.getElementById('countdown').textContent = `距離 117 年底還有 ${totalDays} 天`;
+
+    function setNewType(type) {
+      newItemType = type;
+      const taskBtn = document.getElementById('typeTaskBtn');
+      const eventBtn = document.getElementById('typeEventBtn');
+      const inputEl = document.getElementById('taskInput');
+      const addBtn = document.getElementById('addBtn');
+
+      if (type === 'event') {
+        taskBtn.className = 'type-opt';
+        eventBtn.className = 'type-opt active-event';
+        inputEl.placeholder = '輸入屆時發生的事件（例如：117 國中教育會考、統調放榜）';
+        addBtn.textContent = '＋ 新增重要節點';
+        addBtn.style.background = '#7c3aed';
+      } else {
+        taskBtn.className = 'type-opt active-task';
+        eventBtn.className = 'type-opt';
+        inputEl.placeholder = '輸入要完成的事（例如：確認統調積分）';
+        addBtn.textContent = '＋ 新增計畫';
+        addBtn.style.background = '#2563eb';
+      }
+    }
 
     function setView(view) {
       currentView = view;
@@ -614,7 +845,7 @@
         return;
       }
       categories.push(name);
-      saveCategories();
+      persistAll();
       input.value = '';
       renderCategories();
       document.getElementById('categoryInput').value = name;
@@ -627,13 +858,13 @@
         return;
       }
       const targetName = categories[index];
-      if (!confirm(`確定要刪除「${targetName}」分類嗎？（之前用這個分類建立的任務不會被刪掉）`)) return;
+      if (!confirm(`確定要刪除「${targetName}」分類嗎？（之前用這個分類建立的項目不會被刪掉）`)) return;
 
       categories.splice(index, 1);
       if (currentFilter === targetName) {
         currentFilter = '全部';
       }
-      saveCategories();
+      persistAll();
       renderCategories();
       render();
     }
@@ -685,12 +916,13 @@
       const note = document.getElementById('noteInput').value.trim();
 
       if (!title) {
-        alert('請先輸入要完成的事情喔！');
+        alert(newItemType === 'event' ? '請先輸入事件名稱喔！' : '請先輸入要完成的事情喔！');
         return;
       }
 
       tasks.push({
         id: Date.now(),
+        type: newItemType,
         title,
         date,
         completedDate: '',
@@ -700,17 +932,30 @@
         done: false
       });
 
-      saveTasks();
+      persistAll();
       document.getElementById('taskInput').value = '';
       document.getElementById('noteInput').value = '';
       render();
+    }
+
+    function toggleTaskType(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.type = isEventItem(task) ? 'task' : 'event';
+        if (task.type === 'event') {
+          task.done = false;
+          task.completedDate = '';
+        }
+        persistAll();
+        render();
+      }
     }
 
     function changeTaskCategory(id, newCategory) {
       const task = tasks.find(t => t.id === id);
       if (task) {
         task.category = newCategory;
-        saveTasks();
+        persistAll();
         render();
       }
     }
@@ -719,7 +964,7 @@
       const task = tasks.find(t => t.id === id);
       if (task) {
         task.date = newDate;
-        saveTasks();
+        persistAll();
         render();
       }
     }
@@ -728,30 +973,30 @@
       const task = tasks.find(t => t.id === id);
       if (task) {
         task.completedDate = newDate;
-        saveTasks();
+        persistAll();
         render();
       }
     }
 
     function toggleDone(id) {
       const task = tasks.find(t => t.id === id);
-      if (task) {
+      if (task && !isEventItem(task)) {
         task.done = !task.done;
         if (task.done) {
           if (!task.completedDate) task.completedDate = getTodayStr();
         } else {
           task.completedDate = '';
         }
-        saveTasks();
+        persistAll();
         render();
       }
     }
 
     function deleteTask(id) {
-      if (!confirm('確定要刪除這筆計畫嗎？')) return;
+      if (!confirm('確定要刪除這筆項目嗎？')) return;
       tasks = tasks.filter(t => t.id !== id);
       if (editingNoteId === id) editingNoteId = null;
-      saveTasks();
+      persistAll();
       render();
     }
 
@@ -765,7 +1010,7 @@
       const textarea = document.getElementById(`edit-note-${id}`);
       if (task && textarea) {
         task.note = textarea.value.trim();
-        saveTasks();
+        persistAll();
       }
       editingNoteId = null;
       render();
@@ -779,31 +1024,43 @@
     }
 
     function buildDateControls(t) {
+      const isEvent = isEventItem(t);
+      const dateLabel = isEvent ? '📅 日期：' : '📅 預計：';
       let statusBadge = '';
+
       if (t.date) {
         const roc = toRocDate(t.date);
-        if (t.done) {
+        const days = getDaysLeft(t.date);
+
+        if (isEvent) {
+          if (days < 0) {
+            statusBadge = `<span class="roc-hint">(${roc} · 已過 ${Math.abs(days)} 天)</span>`;
+          } else {
+            const isUrgent = days <= t.remindDays;
+            const dayText = days === 0 ? '就是今天' : `倒數 ${days} 天`;
+            statusBadge = `<span class="roc-hint">(${roc} · <span class="days-badge event-color ${isUrgent ? 'soon' : ''}">${dayText}</span>)</span>`;
+          }
+        } else if (t.done) {
           statusBadge = `<span class="roc-hint">(${roc})</span>`;
         } else {
-          const days = getDaysLeft(t.date);
           const isUrgent = days <= t.remindDays;
           const dayText = days < 0 ? `已過期 ${Math.abs(days)} 天` : (days === 0 ? '就是今天' : `倒數 ${days} 天`);
           statusBadge = `<span class="roc-hint">(${roc} · <span class="days-badge ${isUrgent ? 'soon' : ''}">${dayText}</span>)</span>`;
         }
       } else {
-        statusBadge = `<span class="roc-hint">未設期限</span>`;
+        statusBadge = `<span class="roc-hint">${isEvent ? '未定日期' : '未設期限'}</span>`;
       }
 
       const plannedRow = `
         <div class="date-line">
-          <span>📅 預計：</span>
-          <input type="date" class="meta-date-input" value="${t.date || ''}" title="點擊設定或修改預計完成日期" onchange="changeTaskDate(${t.id}, this.value)">
+          <span>${dateLabel}</span>
+          <input type="date" class="meta-date-input" value="${t.date || ''}" title="點擊設定或修改日期" onchange="changeTaskDate(${t.id}, this.value)">
           ${statusBadge}
         </div>
       `;
 
       let completedRow = '';
-      if (t.done) {
+      if (!isEvent && t.done) {
         const compRoc = t.completedDate ? `<span class="roc-hint">(${toRocDate(t.completedDate)})</span>` : '';
         completedRow = `
           <div class="date-line done-line">
@@ -817,21 +1074,33 @@
       return plannedRow + completedRow;
     }
 
-    // 畫出「清單模式」
     function renderListView(filteredTasks) {
       if (filteredTasks.length === 0) {
-        return '<div class="empty">目前這個分類還沒有任務，從上面新增一筆吧！</div>';
+        return '<div class="empty">目前這個分類還沒有項目，從上面新增一筆吧！</div>';
       }
 
       const sorted = [...filteredTasks].sort((a, b) => {
-        if (a.done !== b.done) return a.done ? 1 : -1;
+        const aDone = !isEventItem(a) && a.done;
+        const bDone = !isEventItem(b) && b.done;
+        if (aDone !== bDone) return aDone ? 1 : -1;
         if (!a.date) return 1;
         if (!b.date) return -1;
         return a.date.localeCompare(b.date);
       });
 
       return sorted.map(t => {
-        const isUrgent = !t.done && t.date && getDaysLeft(t.date) <= t.remindDays;
+        const isEvent = isEventItem(t);
+        const isUrgent = isUrgentItem(t);
+        const isDone = !isEvent && t.done;
+
+        const leftControl = isEvent
+          ? `<span class="event-pin-icon" title="重要節點">🚩</span>`
+          : `<input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleDone(${t.id})">`;
+
+        const typeBadge = isEvent
+          ? `<button type="button" class="type-badge event" title="點擊轉換為待辦事項" onclick="toggleTaskType(${t.id})">🚩 節點</button>`
+          : `<button type="button" class="type-badge task" title="點擊轉換為重要節點" onclick="toggleTaskType(${t.id})">☑️ 待辦</button>`;
+
         const calBtn = t.date
           ? `<a class="btn-cal" href="${makeGoogleCalUrl(t)}" target="_blank">🔔 加到日曆</a>`
           : '';
@@ -852,12 +1121,13 @@
         }
 
         return `
-          <div class="task-item ${t.done ? 'done' : ''} ${isUrgent ? 'urgent' : ''}">
+          <div class="task-item ${isEvent ? 'is-event' : ''} ${isDone ? 'done' : ''} ${isUrgent ? 'urgent' : ''}">
             <div class="task-left">
-              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDone(${t.id})">
+              ${leftControl}
               <div class="task-body">
                 <div class="task-title">${escapeHtml(t.title)}</div>
                 <div class="task-meta">
+                  ${typeBadge}
                   <select class="tag-select" title="點擊更改分類" onchange="changeTaskCategory(${t.id}, this.value)">
                     ${buildCatOptions(t.category)}
                   </select>
@@ -876,7 +1146,6 @@
       }).join('');
     }
 
-    // 畫出「時間軸模式」
     function renderTimelineView(filteredTasks) {
       const datedTasks = filteredTasks
         .filter(t => t.date)
@@ -892,17 +1161,24 @@
         const [y, m, d] = t.date.split('-').map(Number);
         const ms = new Date(y, m - 1, d).getTime();
         const pct = Math.max(0, Math.min(100, ((ms - startMs) / (endMs - startMs)) * 100));
-        const days = getDaysLeft(t.date);
-        const isUrgent = !t.done && days <= t.remindDays;
-        const statusClass = t.done ? 'done' : (isUrgent ? 'urgent' : '');
-        return `<span class="track-dot ${statusClass}" style="left:${pct.toFixed(1)}%" title="${toRocDate(t.date)}｜${escapeHtml(t.title)}"></span>`;
+        const isEvent = isEventItem(t);
+        const isUrgent = isUrgentItem(t);
+        const isDone = !isEvent && t.done;
+
+        let classes = 'track-dot';
+        if (isEvent) classes += ' event';
+        if (isDone) classes += ' done';
+        else if (isUrgent) classes += ' urgent';
+
+        const prefix = isEvent ? '🚩 ' : '';
+        return `<span class="${classes}" style="left:${pct.toFixed(1)}%" title="${prefix}${toRocDate(t.date)}｜${escapeHtml(t.title)}"></span>`;
       }).join('');
 
       const trackHtml = `
         <div class="track-card">
           <div class="track-header">
             <span>🗺️ 115–117 全局進度軌道</span>
-            <span class="track-legend">🟢已完成 🔵計畫中 🔴即將到期</span>
+            <span class="track-legend">🟢已完成 🔵待辦 ◆重要節點 🔴即將到來</span>
           </div>
           <div class="track-wrap">
             <div class="track-rail">
@@ -933,7 +1209,7 @@
       `;
 
       if (datedTasks.length === 0) {
-        verticalItemsHtml = todayMarkerHtml + '<div class="empty">目前沒有設定預計日期的計畫，填入日期後就會自動排上時間軸！</div>';
+        verticalItemsHtml = todayMarkerHtml + '<div class="empty">目前沒有設定日期的項目，填入日期後就會自動排上時間軸！</div>';
       } else {
         datedTasks.forEach(t => {
           if (!todayInserted && t.date >= todayStr) {
@@ -947,22 +1223,40 @@
             lastYM = ym;
           }
 
+          const isEvent = isEventItem(t);
+          const isUrgent = isUrgentItem(t);
+          const isDone = !isEvent && t.done;
           const days = getDaysLeft(t.date);
-          const isUrgent = !t.done && days <= t.remindDays;
-          const dayText = t.done
-            ? (t.completedDate ? `已於 ${toRocDate(t.completedDate)} 完成` : '已完成')
-            : (days < 0 ? `已過期 ${Math.abs(days)} 天` : (days === 0 ? '就是今天！' : `倒數 ${days} 天`));
 
+          let dayText = '';
+          if (isEvent) {
+            dayText = days < 0 ? `已過 ${Math.abs(days)} 天` : (days === 0 ? '就是今天！' : `倒數 ${days} 天`);
+          } else if (isDone) {
+            dayText = t.completedDate ? `已於 ${toRocDate(t.completedDate)} 完成` : '已完成';
+          } else {
+            dayText = days < 0 ? `已過期 ${Math.abs(days)} 天` : (days === 0 ? '就是今天！' : `倒數 ${days} 天`);
+          }
+
+          const leftControl = isEvent
+            ? `<span class="event-pin-icon" title="重要節點">🚩</span>`
+            : `<input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleDone(${t.id})">`;
+
+          const typeBadge = isEvent
+            ? `<button type="button" class="type-badge event" title="點擊轉換為待辦事項" onclick="toggleTaskType(${t.id})">🚩 節點</button>`
+            : `<button type="button" class="type-badge task" title="點擊轉換為重要節點" onclick="toggleTaskType(${t.id})">☑️ 待辦</button>`;
+
+          const datePrefix = isEvent ? '日期' : '預計';
           const noteHtml = t.note ? `<div class="task-note">${escapeHtml(t.note)}</div>` : '';
 
           verticalItemsHtml += `
-            <div class="tl-item ${t.done ? 'done' : ''} ${isUrgent ? 'urgent' : ''}">
+            <div class="tl-item ${isEvent ? 'is-event' : ''} ${isDone ? 'done' : ''} ${isUrgent ? 'urgent' : ''}">
               <div class="tl-top">
-                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDone(${t.id})">
+                ${leftControl}
                 <div class="task-body">
-                  <div class="tl-date">預計 ${toRocDate(t.date)}（${dayText}）</div>
+                  <div class="tl-date">${datePrefix} ${toRocDate(t.date)}（${dayText}）</div>
                   <div class="tl-title">${escapeHtml(t.title)}</div>
                   <div class="task-meta">
+                    ${typeBadge}
                     <select class="tag-select" title="點擊更改分類" onchange="changeTaskCategory(${t.id}, this.value)">
                       ${buildCatOptions(t.category)}
                     </select>
@@ -984,25 +1278,37 @@
 
       let undatedHtml = '';
       if (undatedTasks.length > 0) {
-        const items = undatedTasks.map(t => `
-          <div style="padding: 10px 0; border-bottom: 1px solid #f1f5f9; display:flex; align-items:flex-start; gap:8px;">
-            <input type="checkbox" style="margin-top:3px; cursor:pointer;" ${t.done ? 'checked' : ''} onchange="toggleDone(${t.id})">
-            <div style="flex:1; min-width:0;">
-              <div style="font-weight:bold; font-size:14.5px; ${t.done ? 'text-decoration:line-through; opacity:0.65;' : ''}">${escapeHtml(t.title)}</div>
-              <div class="task-meta" style="margin-top:4px;">
-                <select class="tag-select" onchange="changeTaskCategory(${t.id}, this.value)">
-                  ${buildCatOptions(t.category)}
-                </select>
+        const items = undatedTasks.map(t => {
+          const isEvent = isEventItem(t);
+          const isDone = !isEvent && t.done;
+          const leftControl = isEvent
+            ? `<span class="event-pin-icon">🚩</span>`
+            : `<input type="checkbox" style="margin-top:3px; cursor:pointer;" ${isDone ? 'checked' : ''} onchange="toggleDone(${t.id})">`;
+          const typeBadge = isEvent
+            ? `<button type="button" class="type-badge event" onclick="toggleTaskType(${t.id})">🚩 節點</button>`
+            : `<button type="button" class="type-badge task" onclick="toggleTaskType(${t.id})">☑️ 待辦</button>`;
+
+          return `
+            <div style="padding: 10px 0; border-bottom: 1px solid #f1f5f9; display:flex; align-items:flex-start; gap:8px;">
+              ${leftControl}
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:bold; font-size:14.5px; ${isDone ? 'text-decoration:line-through; opacity:0.65;' : ''}">${escapeHtml(t.title)}</div>
+                <div class="task-meta" style="margin-top:4px;">
+                  ${typeBadge}
+                  <select class="tag-select" onchange="changeTaskCategory(${t.id}, this.value)">
+                    ${buildCatOptions(t.category)}
+                  </select>
+                </div>
+                ${buildDateControls(t)}
+                ${t.note ? `<div class="task-note">${escapeHtml(t.note)}</div>` : ''}
               </div>
-              ${buildDateControls(t)}
-              ${t.note ? `<div class="task-note">${escapeHtml(t.note)}</div>` : ''}
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
 
         undatedHtml = `
           <div class="tl-undated-box">
-            <div class="tl-undated-title">📌 尚未壓日期（填入預計日期後會自動排入上方時間軸）</div>
+            <div class="tl-undated-title">📌 尚未壓日期（填入日期後會自動排入上方時間軸）</div>
             ${items}
           </div>
         `;
@@ -1012,7 +1318,7 @@
     }
 
     function render() {
-      const urgentTasks = tasks.filter(t => !t.done && t.date && getDaysLeft(t.date) <= t.remindDays);
+      const urgentTasks = tasks.filter(t => isUrgentItem(t));
       urgentTasks.sort((a, b) => a.date.localeCompare(b.date));
 
       const alertBox = document.getElementById('alertBox');
@@ -1021,8 +1327,9 @@
         alertBox.style.display = 'block';
         alertList.innerHTML = urgentTasks.map(t => {
           const days = getDaysLeft(t.date);
+          const prefix = isEventItem(t) ? '🚩 ' : '';
           const status = days < 0 ? `已過期 ${Math.abs(days)} 天` : (days === 0 ? '就是今天！' : `剩 ${days} 天`);
-          return `<div class="alert-item">• <strong>${escapeHtml(t.title)}</strong>（${toRocDate(t.date)}，${status}）</div>`;
+          return `<div class="alert-item">• ${prefix}<strong>${escapeHtml(t.title)}</strong>（${toRocDate(t.date)}，${status}）</div>`;
         }).join('');
       } else {
         alertBox.style.display = 'none';
@@ -1037,6 +1344,7 @@
 
     renderCategories();
     render();
+    loadFromCloud();
   </script>
 </body>
 </html>
