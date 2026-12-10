@@ -641,6 +641,7 @@
       <input id="dateInput" type="date" title="日期（選填）">
       <select id="categoryInput"></select>
       <select id="remindInput">
+        <option value="-1">不需提醒</option>
         <option value="0">當天提醒</option>
         <option value="7">提前 7 天提醒</option>
         <option value="14">提前 14 天提醒</option>
@@ -808,7 +809,7 @@
     }
 
     function isUrgentItem(t) {
-      if (!t.date) return false;
+      if (!t.date || t.remindDays < 0) return false;
       const days = getDaysLeft(t.date);
       if (isEventItem(t)) {
         return days >= 0 && days <= t.remindDays;
@@ -823,7 +824,7 @@
       const end = `${nextDay.getFullYear()}${String(nextDay.getMonth() + 1).padStart(2, '0')}${String(nextDay.getDate()).padStart(2, '0')}`;
       const prefix = isEventItem(task) ? '🚩' : '';
       const title = encodeURIComponent(`${prefix}[${task.category}] ${task.title}`);
-      const remindText = task.remindDays === 0 ? '設定當天提醒' : `設定提前 ${task.remindDays} 天提醒`;
+      const remindText = task.remindDays < 0 ? '不需提醒' : (task.remindDays === 0 ? '設定當天提醒' : `設定提前 ${task.remindDays} 天提醒`);
       const typeLabel = isEventItem(task) ? '重要節點' : '待辦計畫';
       const noteText = task.note ? `\n\n備註：\n${task.note}` : '';
       const details = encodeURIComponent(`來自 117 台北新生活計畫（${typeLabel}，${remindText}）${noteText}`);
@@ -1146,14 +1147,14 @@
           if (days < 0) {
             statusBadge = `<span class="roc-hint">(${roc} · 已過 ${Math.abs(days)} 天)</span>`;
           } else {
-            const isUrgent = days <= t.remindDays;
+            const isUrgent = t.remindDays >= 0 && days <= t.remindDays;
             const dayText = days === 0 ? '就是今天' : `倒數 ${days} 天`;
             statusBadge = `<span class="roc-hint">(${roc} · <span class="days-badge event-color ${isUrgent ? 'soon' : ''}">${dayText}</span>)</span>`;
           }
         } else if (t.done) {
           statusBadge = `<span class="roc-hint">(${roc})</span>`;
         } else {
-          const isUrgent = days <= t.remindDays;
+          const isUrgent = t.remindDays >= 0 && days <= t.remindDays;
           const dayText = days < 0 ? `已過期 ${Math.abs(days)} 天` : (days === 0 ? '就是今天' : `倒數 ${days} 天`);
           statusBadge = `<span class="roc-hint">(${roc} · <span class="days-badge ${isUrgent ? 'soon' : ''}">${dayText}</span>)</span>`;
         }
