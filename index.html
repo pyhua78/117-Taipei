@@ -260,7 +260,7 @@
       border-left: 5px solid #7c3aed;
     }
     .task-item.urgent { border-left: 5px solid #e53935; }
-    .task-item.done { opacity: 0.72; }
+    .task-item.done { opacity: 0.78; }
     .task-item.done .task-title { text-decoration: line-through; color: #64748b; }
 
     .task-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
@@ -320,15 +320,21 @@
       background: #f8fafc;
       color: #334155;
       cursor: pointer;
+      max-width: 100%;
     }
     .meta-date-input.done-input {
       border-color: #a7f3d0;
       background: #ecfdf5;
       color: #065f46;
+      font-weight: 500;
     }
     .roc-hint {
       color: #64748b;
       font-size: 12px;
+    }
+    .date-line.done-line .roc-hint {
+      color: #047857;
+      font-weight: 500;
     }
 
     .task-note {
@@ -560,7 +566,7 @@
     }
     .tl-item.urgent { border-left: 4px solid #e53935; }
     .tl-item.urgent::before { background: #e53935; }
-    .tl-item.done { opacity: 0.72; }
+    .tl-item.done { opacity: 0.78; }
     .tl-item.done::before { background: #10b981; }
     .tl-item.done .tl-title { text-decoration: line-through; color: #64748b; }
 
@@ -780,9 +786,33 @@
       return div.innerHTML.replace(/"/g, '&quot;');
     }
 
-    function getTodayStr() {
+    // 產生勾選完成當下的完整時間戳記（YYYY-MM-DDTHH:mm）
+    function getNowDateTimeStr() {
       const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+    }
+
+    // 相容舊資料（純日期 YYYY-MM-DD）與新版時間戳記（YYYY-MM-DDTHH:mm）
+    function normalizeDateTimeForInput(val) {
+      if (!val) return '';
+      const s = String(val).trim().replace(' ', 'T');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return `${s}T00:00`;
+      return s.slice(0, 16);
+    }
+
+    function toRocDateTime(val) {
+      if (!val) return '';
+      const s = String(val).trim().replace(' ', 'T');
+      const [datePart, timePart] = s.split('T');
+      if (!datePart || !datePart.includes('-')) return s;
+      const [y, m, d] = datePart.split('-').map(Number);
+      const rocDate = `${y - 1911}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+      return timePart ? `${rocDate} ${timePart.slice(0, 5)}` : rocDate;
     }
 
     function getDaysLeft(dateStr) {
@@ -1070,10 +1100,10 @@
       }
     }
 
-    function changeCompletedDate(id, newDate) {
+    function changeCompletedDate(id, newDateTime) {
       const task = tasks.find(t => t.id === id);
       if (task) {
-        task.completedDate = newDate;
+        task.completedDate = newDateTime;
         persistAll();
         render();
       }
@@ -1084,7 +1114,7 @@
       if (task && !isEventItem(task)) {
         task.done = !task.done;
         if (task.done) {
-          if (!task.completedDate) task.completedDate = getTodayStr();
+          task.completedDate = getNowDateTimeStr();
         } else {
           task.completedDate = '';
         }
@@ -1172,11 +1202,12 @@
 
       let completedRow = '';
       if (!isEvent && t.done) {
-        const compRoc = t.completedDate ? `<span class="roc-hint">(${toRocDate(t.completedDate)})</span>` : '';
+        const inputVal = normalizeDateTimeForInput(t.completedDate);
+        const compRoc = t.completedDate ? `<span class="roc-hint">(${toRocDateTime(t.completedDate)})</span>` : '';
         completedRow = `
           <div class="date-line done-line">
             <span>✅ 完成：</span>
-            <input type="date" class="meta-date-input done-input" value="${t.completedDate || ''}" title="點擊修改實際完成日期" onchange="changeCompletedDate(${t.id}, this.value)">
+            <input type="datetime-local" class="meta-date-input done-input" value="${inputVal}" title="已自動記錄勾選時間，點擊可手動微調" onchange="changeCompletedDate(${t.id}, this.value)">
             ${compRoc}
           </div>
         `;
@@ -1304,7 +1335,8 @@
         </div>
       `;
 
-      const todayStr = getTodayStr();
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       let todayInserted = false;
       let lastYM = '';
       let verticalItemsHtml = '';
@@ -1339,7 +1371,7 @@
           if (isEvent) {
             dayText = days < 0 ? `已過 ${Math.abs(days)} 天` : (days === 0 ? '就是今天！' : `倒數 ${days} 天`);
           } else if (isDone) {
-            dayText = t.completedDate ? `已於 ${toRocDate(t.completedDate)} 完成` : '已完成';
+            dayText = t.completedDate ? `已於 ${toRocDateTime(t.completedDate)} 完成` : '已完成';
           } else {
             dayText = days < 0 ? `已過期 ${Math.abs(days)} 天` : (days === 0 ? '就是今天！' : `倒數 ${days} 天`);
           }
