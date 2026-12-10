@@ -283,23 +283,23 @@
     .task-title { font-size: 16px; font-weight: bold; margin-bottom: 5px; word-break: break-word; }
     .task-meta { font-size: 13px; color: #666; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-    .type-badge {
-      font-size: 11.5px;
-      padding: 2px 7px;
+    /* 可直接切換類型的下拉選單 */
+    .type-select {
+      font-size: 12px;
+      padding: 2px 6px;
       border-radius: 12px;
       cursor: pointer;
       font-weight: bold;
-      border: 1px solid transparent;
     }
-    .type-badge.task {
-      background: #f1f5f9;
-      color: #475569;
-      border-color: #cbd5e1;
+    .type-select.task {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
     }
-    .type-badge.event {
+    .type-select.event {
       background: #ede9fe;
       color: #6d28d9;
-      border-color: #ddd6fe;
+      border: 1px solid #ddd6fe;
     }
 
     .date-line {
@@ -1038,10 +1038,10 @@
       render();
     }
 
-    function toggleTaskType(id) {
+    function changeTaskType(id, newType) {
       const task = tasks.find(t => t.id === id);
-      if (task) {
-        task.type = isEventItem(task) ? 'task' : 'event';
+      if (task && task.type !== newType) {
+        task.type = newType === 'event' ? 'event' : 'task';
         if (task.type === 'event') {
           task.done = false;
           task.completedDate = '';
@@ -1114,6 +1114,16 @@
       }
       editingNoteId = null;
       render();
+    }
+
+    function buildTypeSelect(t) {
+      const isEvent = isEventItem(t);
+      return `
+        <select class="type-select ${isEvent ? 'event' : 'task'}" title="點擊切換待辦事項或重要節點" onchange="changeTaskType(${t.id}, this.value)">
+          <option value="task" ${!isEvent ? 'selected' : ''}>☑️ 待辦</option>
+          <option value="event" ${isEvent ? 'selected' : ''}>🚩 節點</option>
+        </select>
+      `;
     }
 
     function buildCatOptions(selectedCat) {
@@ -1197,10 +1207,6 @@
           ? `<span class="event-pin-icon" title="重要節點">🚩</span>`
           : `<input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleDone(${t.id})">`;
 
-        const typeBadge = isEvent
-          ? `<button type="button" class="type-badge event" title="點擊轉換為待辦事項" onclick="toggleTaskType(${t.id})">🚩 節點</button>`
-          : `<button type="button" class="type-badge task" title="點擊轉換為重要節點" onclick="toggleTaskType(${t.id})">☑️ 待辦</button>`;
-
         const calBtn = t.date
           ? `<a class="btn-cal" href="${makeGoogleCalUrl(t)}" target="_blank">🔔 加到日曆</a>`
           : '';
@@ -1227,7 +1233,7 @@
               <div class="task-body">
                 <div class="task-title">${escapeHtml(t.title)}</div>
                 <div class="task-meta">
-                  ${typeBadge}
+                  ${buildTypeSelect(t)}
                   <select class="tag-select" title="點擊更改分類" onchange="changeTaskCategory(${t.id}, this.value)">
                     ${buildCatOptions(t.category)}
                   </select>
@@ -1341,10 +1347,6 @@
             ? `<span class="event-pin-icon" title="重要節點">🚩</span>`
             : `<input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleDone(${t.id})">`;
 
-          const typeBadge = isEvent
-            ? `<button type="button" class="type-badge event" title="點擊轉換為待辦事項" onclick="toggleTaskType(${t.id})">🚩 節點</button>`
-            : `<button type="button" class="type-badge task" title="點擊轉換為重要節點" onclick="toggleTaskType(${t.id})">☑️ 待辦</button>`;
-
           const datePrefix = isEvent ? '日期' : '預計';
           const noteHtml = t.note ? `<div class="task-note">${escapeHtml(t.note)}</div>` : '';
 
@@ -1356,7 +1358,7 @@
                   <div class="tl-date">${datePrefix} ${toRocDate(t.date)}（${dayText}）</div>
                   <div class="tl-title">${escapeHtml(t.title)}</div>
                   <div class="task-meta">
-                    ${typeBadge}
+                    ${buildTypeSelect(t)}
                     <select class="tag-select" title="點擊更改分類" onchange="changeTaskCategory(${t.id}, this.value)">
                       ${buildCatOptions(t.category)}
                     </select>
@@ -1384,9 +1386,6 @@
           const leftControl = isEvent
             ? `<span class="event-pin-icon">🚩</span>`
             : `<input type="checkbox" style="margin-top:3px; cursor:pointer;" ${isDone ? 'checked' : ''} onchange="toggleDone(${t.id})">`;
-          const typeBadge = isEvent
-            ? `<button type="button" class="type-badge event" onclick="toggleTaskType(${t.id})">🚩 節點</button>`
-            : `<button type="button" class="type-badge task" onclick="toggleTaskType(${t.id})">☑️ 待辦</button>`;
 
           return `
             <div style="padding: 10px 0; border-bottom: 1px solid #f1f5f9; display:flex; align-items:flex-start; gap:8px;">
@@ -1394,7 +1393,7 @@
               <div style="flex:1; min-width:0;">
                 <div style="font-weight:bold; font-size:14.5px; ${isDone ? 'text-decoration:line-through; opacity:0.65;' : ''}">${escapeHtml(t.title)}</div>
                 <div class="task-meta" style="margin-top:4px;">
-                  ${typeBadge}
+                  ${buildTypeSelect(t)}
                   <select class="tag-select" onchange="changeTaskCategory(${t.id}, this.value)">
                     ${buildCatOptions(t.category)}
                   </select>
