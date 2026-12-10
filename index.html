@@ -195,7 +195,7 @@
       font-size: 14px;
       cursor: pointer;
     }
-    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; }
     .cat-pill {
       display: inline-flex;
       align-items: center;
@@ -206,15 +206,41 @@
       padding: 4px 10px;
       font-size: 13px;
     }
-    .cat-pill button {
+    .cat-pill.editing {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      padding: 4px 8px;
+    }
+    .cat-pill input {
+      width: 115px;
+      font-size: 13px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid #93c5fd;
+      background: #fff;
+    }
+    .cat-edit-btn, .cat-del-btn, .cat-save-btn, .cat-cancel-btn {
       background: none;
       border: none;
-      color: #dc2626;
-      font-weight: bold;
-      padding: 0 2px;
+      padding: 0 3px;
       cursor: pointer;
-      font-size: 15px;
-      line-height: 1;
+      line-height: 1.2;
+    }
+    .cat-edit-btn { font-size: 12.5px; color: #2563eb; }
+    .cat-del-btn { font-size: 15px; color: #dc2626; font-weight: bold; }
+    .cat-save-btn {
+      background: #2563eb;
+      color: #fff;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .cat-cancel-btn {
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
     }
 
     /* 清單模式卡片 */
@@ -633,9 +659,9 @@
 
   <!-- 點「管理分類」才會展開的設定區 -->
   <div class="cat-manager" id="catManager">
-    <div class="cat-manager-title">自訂分類標籤（修改後會自動儲存）</div>
+    <div class="cat-manager-title">自訂分類標籤（點 ✏️ 可修改名稱，原有項目會自動跟著更新）</div>
     <div class="cat-add-row">
-      <input id="newCatInput" type="text" placeholder="輸入新標籤名稱，例如：找房子">
+      <input id="newCatInput" type="text" placeholder="輸入新標籤名稱，例如：找房子" onkeydown="if(event.key==='Enter') addCategory()">
       <button onclick="addCategory()">＋ 新增</button>
     </div>
     <div class="cat-pills" id="catPills"></div>
@@ -644,9 +670,10 @@
   <!-- 主顯示區（清單或時間軸） -->
   <div id="mainContent"></div>
 
+  <!-- 自動讀取獨立的 config.js 設定檔 -->
+  <script src="config.js"></script>
   <script>
-    // ★ 請把步驟 3 複製的 Google Apps Script 網址貼在下方雙引號裡面 ★
-    const API_URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFur-uHRaVISx3uXeYgtUH2Xun3qMLPcMJKSDjFqygI0vHaFU5vlRbZgg3qpCYo4EYy2hjHvfa4QN6cRuqivMmA4NxxBowRCfRavmVTyqyzEV8UBWwH7dqftAlhmd2lx04QDIWoPhA52WDJJQLsRgUzhDDP9ojP7GXEDZop7kWHYE4JjG3KoNLZYa7igqNK-tf1BBS2q7eG7OEGjjELsQv_dA-X7ejSkTS2BjWkpYqAMKztoO-eMWcaUEgo9GBi_1S6D2WeC3XkNO4J-G87KqeoZyfwTCwA&lib=M0J61jj4sQ5G8OSdubEVVbT3mYR68oRQh";
+    const API_URL = (typeof SAVED_API_URL !== 'undefined' && SAVED_API_URL) ? SAVED_API_URL.trim() : "";
 
     const defaultCategories = ['媽媽調職', '小孩升學', '搬家準備', '其他'];
     let categories = JSON.parse(localStorage.getItem('plan117_categories') || 'null') || defaultCategories;
@@ -655,6 +682,7 @@
     let currentView = 'list';
     let newItemType = 'task';
     let editingNoteId = null;
+    let editingCatIndex = null;
 
     let isSyncing = false;
     let pendingSync = false;
@@ -671,7 +699,6 @@
       localStorage.setItem('plan117_tasks', JSON.stringify(tasks));
     }
 
-    // 每次資料變動時，先存本機快取，再背景同步到 Google 試算表
     function persistAll() {
       saveLocal();
       syncToCloud();
@@ -679,7 +706,7 @@
 
     async function syncToCloud() {
       if (!API_URL) {
-        setSyncStatus('', '⚠️ 尚未設定試算表網址（僅存本機）');
+        setSyncStatus('', '⚠️ 尚未設定 config.js（僅存本機）');
         return;
       }
       if (isSyncing) {
@@ -689,15 +716,21 @@
       isSyncing = true;
       setSyncStatus('syncing', '🔄 同步到試算表中...');
       try {
-        const res = await fetch(API_URL, {
+        await fetch(API_URL, {
           method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ tasks: tasks, categories: categories })
         });
-        const result = await res.json();
-        if (result.status === 'ok') {
+
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const verifyRes = await fetch(API_URL + '?t=' + Date.now());
+        const verifyData = await verifyRes.json();
+
+        if (verifyData.status === 'ok' && verifyData.tasks.length === tasks.length) {
           setSyncStatus('ok', '☁️ 已與試算表同步');
         } else {
-          setSyncStatus('error', '⚠️ 同步異常，請重試');
+          setSyncStatus('error', '⚠️ 試算表未收到資料，請檢查部署版本');
         }
       } catch (err) {
         setSyncStatus('error', '⚠️ 連線失敗（暫存本機）');
@@ -710,18 +743,16 @@
       }
     }
 
-    // 打開網頁時，從 Google 試算表抓取最新資料
     async function loadFromCloud() {
       if (!API_URL) {
-        setSyncStatus('', '⚠️ 尚未設定試算表網址（僅存本機）');
+        setSyncStatus('', '⚠️ 尚未設定 config.js（僅存本機）');
         return;
       }
       setSyncStatus('syncing', '🔄 讀取試算表中...');
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(API_URL + '?t=' + Date.now());
         const data = await res.json();
         if (data.status === 'ok') {
-          // 若試算表是全新的空的，而這台電腦原本已經有舊資料，自動幫忙上傳搬家
           if (data.tasks.length === 0 && tasks.length > 0) {
             await syncToCloud();
             return;
@@ -833,7 +864,12 @@
 
     function toggleCatManager() {
       const box = document.getElementById('catManager');
-      box.style.display = box.style.display === 'block' ? 'none' : 'block';
+      const willShow = box.style.display !== 'block';
+      box.style.display = willShow ? 'block' : 'none';
+      if (!willShow) {
+        editingCatIndex = null;
+        renderCategories();
+      }
     }
 
     function addCategory() {
@@ -852,6 +888,57 @@
       render();
     }
 
+    function startEditCategory(index) {
+      editingCatIndex = index;
+      renderCategories();
+      const inputEl = document.getElementById(`edit-cat-input-${index}`);
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.select();
+      }
+    }
+
+    function cancelEditCategory() {
+      editingCatIndex = null;
+      renderCategories();
+    }
+
+    function saveEditCategory(index) {
+      const inputEl = document.getElementById(`edit-cat-input-${index}`);
+      if (!inputEl) return;
+      const newName = inputEl.value.trim();
+      const oldName = categories[index];
+
+      if (!newName) {
+        alert('分類名稱不能是空白喔！');
+        return;
+      }
+      if (newName === oldName) {
+        editingCatIndex = null;
+        renderCategories();
+        return;
+      }
+      if (categories.includes(newName)) {
+        alert('已經有同名的分類囉，請換一個名稱！');
+        return;
+      }
+
+      categories[index] = newName;
+      tasks.forEach(t => {
+        if (t.category === oldName) {
+          t.category = newName;
+        }
+      });
+      if (currentFilter === oldName) {
+        currentFilter = newName;
+      }
+
+      editingCatIndex = null;
+      persistAll();
+      renderCategories();
+      render();
+    }
+
     function deleteCategory(index) {
       if (categories.length <= 1) {
         alert('至少要保留一個分類喔！');
@@ -861,6 +948,7 @@
       if (!confirm(`確定要刪除「${targetName}」分類嗎？（之前用這個分類建立的項目不會被刪掉）`)) return;
 
       categories.splice(index, 1);
+      editingCatIndex = null;
       if (currentFilter === targetName) {
         currentFilter = '全部';
       }
@@ -899,12 +987,24 @@
 
       const pillsEl = document.getElementById('catPills');
       pillsEl.innerHTML = categories
-        .map((cat, idx) => `
-          <span class="cat-pill">
-            ${escapeHtml(cat)}
-            <button title="刪除此分類" onclick="deleteCategory(${idx})">×</button>
-          </span>
-        `)
+        .map((cat, idx) => {
+          if (editingCatIndex === idx) {
+            return `
+              <span class="cat-pill editing">
+                <input type="text" id="edit-cat-input-${idx}" value="${escapeHtml(cat)}" onkeydown="if(event.key==='Enter') saveEditCategory(${idx}); if(event.key==='Escape') cancelEditCategory();">
+                <button type="button" class="cat-save-btn" onclick="saveEditCategory(${idx})">儲存</button>
+                <button type="button" class="cat-cancel-btn" onclick="cancelEditCategory()">取消</button>
+              </span>
+            `;
+          }
+          return `
+            <span class="cat-pill">
+              <span>${escapeHtml(cat)}</span>
+              <button type="button" class="cat-edit-btn" title="修改標籤名稱" onclick="startEditCategory(${idx})">✏️</button>
+              <button type="button" class="cat-del-btn" title="刪除此分類" onclick="deleteCategory(${idx})">×</button>
+            </span>
+          `;
+        })
         .join('');
     }
 
